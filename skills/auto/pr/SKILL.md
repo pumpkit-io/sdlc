@@ -44,7 +44,7 @@ Skip all preambles and keep prose brief. Use the user's domain language from `GL
 
 ### Summary
 
-Pick the smallest view that makes the key point clear, showing what the change removes as well as what it adds.
+Pick the smallest view that makes the key point clear, and name what the change removes beside what it adds.
 
 - Show logic or an algorithm as pseudocode:
 

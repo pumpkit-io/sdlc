@@ -61,7 +61,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 Next to the smells, the Standards axis carries the **code tells**: patterns generated code leaves behind. Same two rules, same format:
 
 - **Defensive code for impossible cases**: a try/except, null check or fallback for a value the types, the caller or the framework already guarantee; a catch that only logs and rethrows; a broad catch that swallows the error. → delete it, or narrow it to the failure that can happen.
-- **Dead code**: unused parameters, imports, variables and branches; commented-out code; and what the change made obsolete beyond its own lines: a helper whose last caller it removed, a flag or config nothing reads any more, a test, doc, comment or prompt line that still describes the old behaviour. → delete it.
+- **Dead code**: unused parameters, imports, variables and branches; commented-out code; and what the change left obsolete outside its own lines, such as a helper with no caller left, config nothing reads, or a test, doc or prompt line about the old behaviour. → delete it.
 - **Reinvented helpers**: code that redoes what the standard library, a dependency or an existing function in the repo already does. → call the existing one.
 - **Leftover debug output**: `print`, `console.log` or temporary logging, and log lines that only restate the code. → remove it, or make it a real log line with the context someone needs.
 - **Verbose control flow**: nested conditionals, flags and manual loops where an early return, one expression or a built-in does the same. → flatten it.
