@@ -57,7 +57,7 @@ check_git() {
       *) break ;;
     esac
   done
-  local sub="$1" a force=0 delete=0
+  local sub="$1" a
   [ $# -gt 0 ] && shift
   case "$sub" in
     push) check_push "$@" ;;
@@ -75,17 +75,6 @@ check_git() {
       for a in "$@"; do
         case "$a" in --force) block 'git clean -f' ;; --*) ;; -*f*) block 'git clean -f' ;; esac
       done ;;
-    branch)
-      for a in "$@"; do
-        case "$a" in
-          --delete) delete=1 ;;
-          --force) force=1 ;;
-          --*) ;;
-          -*D*) block 'git branch -D' ;;
-          -*) case "$a" in *d*) delete=1 ;; esac; case "$a" in *f*) force=1 ;; esac ;;
-        esac
-      done
-      [ "$delete$force" = "11" ] && block 'git branch -D' ;;
     checkout|restore)
       for a in "$@"; do [ "$a" = "." ] && block 'discarding all working-tree changes'; done ;;
     worktree)
