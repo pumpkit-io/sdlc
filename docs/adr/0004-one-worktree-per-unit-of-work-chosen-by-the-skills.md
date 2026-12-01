@@ -10,7 +10,7 @@ The rules that hang off this:
 - Skills find the worktree themselves: stay in a fitting worktree; for a **Spec** or **Ticket**, follow its **Feature branch link**; otherwise create a new branch off `origin/<default>`. When the work names an existing branch, the skill adds a worktree for it, and stops if that branch is checked out in the main checkout rather than switching the user's checkout.
 - A **Slug** is the branch's last segment, lowercased, with every character outside `[a-z0-9-]` turned into `-`. That is how Portless prefixes worktree URLs (checked on 0.15.12: `feat/Login_Flow.v2` became `login-flow-v2`), so slugs are unique per repo. `implement-spec` names implementer branches `<feature-slug>-t<ticket>` and merge branches `<feature-slug>-m<ticket>`, so the feature survives into the slug.
 - A **Worktree lock** allows one session per worktree. A lock is stale after two hours with no file change and no commit. A busy feature worktree stops `implement` with the holder named; running a Spec's Tickets in parallel is `implement-spec`'s job.
-- Removing a worktree never discards work: it needs a clean tree and a merged branch (or one the user says an open PR covers). `git worktree remove --force` and `git branch -D` stay blocked.
+- Removing a worktree never discards work: it needs a clean tree and a merged branch (or one the user says an open PR covers). `git worktree remove --force` stays blocked. `git branch -D` is allowed: it removes only a local ref, the remote branch stays, and users delete squash-merged branches that `git branch -d` refuses.
 - ADR numbers are allocated across `origin/<default>` and every local branch, so parallel grilling sessions don't pick the same number.
 
 ## Considered Options
