@@ -2,7 +2,7 @@
 # Rules read each git, gh, portless or emulate command's own arguments, so commit messages and heredocs never trip them.
 # Pushes to main are left to branch protection. Adapted from git-guardrails-claude-code in mattpocock/skills.
 
-PUSH_POLICY="allow"   # "allow": pushes allowed, except force and delete. "none": every push blocked.
+PUSH_POLICY="allow"   # "allow": pushes allowed, except force, prune and deleting the default branch. "none": every push blocked.
 MERGE_POLICY="block"  # "block": merging a PR is for the human. "allow": a repo whose docs/agents/merge.md has a `Merge policy: allow` line lets agents merge.
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -30,21 +30,40 @@ block_merge() { merge_allowed || block 'merging a PR is for the human'; }
 
 segments() { perl "$here/split-commands.pl" <<<"$cmd"; }
 
+# Prints origin's default branch, falling back to main.
+default_branch() {
+  local ref
+  ref="$(git -C "${cwd:-.}" symbolic-ref --short -q refs/remotes/origin/HEAD 2>/dev/null)"
+  printf '%s\n' "${ref#origin/}" | sed 's/^$/main/'
+}
+
+block_default_delete() {
+  local name="${1#refs/heads/}"
+  case "$name" in main|master|HEAD|"$(default_branch)") block "deleting the remote default branch $name" ;; esac
+}
+
 check_push() {
   [ "$PUSH_POLICY" = "none" ] && block 'git push is disabled'
-  local a
+  local a delete=0 refs=()
   for a in "$@"; do
     case "$a" in
       --force|--force=*|--force-with-lease|--force-with-lease=*|--force-if-includes) block 'force push' ;;
       --mirror) block 'mirror push' ;;
-      --delete|--prune) block 'deleting remote branches' ;;
+      --prune) block 'pruning remote branches' ;;
+      --delete) delete=1 ;;
       --no-verify) block 'skipping the pre-push hook' ;;
       --*) ;;
-      -*[fd]*) block 'force or delete push' ;;
+      -*f*) block 'force push' ;;
+      -*d*) delete=1 ;;
+      -*) ;;
       +*) block 'force push via +refspec' ;;
-      :*) block 'deleting a remote branch' ;;
+      :*) block_default_delete "${a#:}" ;;
+      *) refs+=("$a") ;;
     esac
   done
+  # The first positional argument is the remote; with --delete the rest are branch names.
+  [ "$delete" = 1 ] && for a in "${refs[@]:1}"; do block_default_delete "${a#*:}"; done
+  return 0
 }
 
 check_git() {
@@ -171,6 +190,7 @@ check_gh_api() {
       */rulesets|*/rulesets/*|*/branches/*/protection|*/branches/*/protection/*) block 'changing branch protection' ;;
     esac
     [ "$method" = "DELETE" ] && case "$a" in repos/*/*/*) ;; repos/*/*) block 'deleting a repository' ;; esac
+    [ "$method" = "DELETE" ] && case "$a" in repos/*/*/git/refs/heads/*) block_default_delete "${a##*/git/refs/heads/}" ;; esac
   done
 }
 
