@@ -34,6 +34,7 @@ When the shape of that interface is itself in question (how deep the module is, 
 ## Rules of the loop
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
+- **Green removes what it replaces.** In the same cycle, delete the code, config, tests and docs the change leaves obsolete. That deletion is part of the change and lands before the review stage's refactoring.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Comments follow `code-comments`.** Load the `code-comments` skill before the first cycle; every comment in tests and code follows it.
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `review-changes` skill), not the red → green implementation cycle.
